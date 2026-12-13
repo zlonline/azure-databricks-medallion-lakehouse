@@ -1,0 +1,3 @@
+customer_id,city,region,operation,event_version,effective_date
+101,Toronto,Ontario,INSERT,1,2025-01-01
+102,Pickering,Ontario,INSERT,1,2025-01-01

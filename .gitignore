@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+output/
+spark-warehouse/
+metastore_db/
+*.log
+config/local.json
+secrets/
+*.pem
+*.key

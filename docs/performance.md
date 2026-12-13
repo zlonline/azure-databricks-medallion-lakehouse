@@ -1,0 +1,2 @@
+# Optimization lab
+Use DESCRIBE DETAIL and DESCRIBE HISTORY to record files, bytes and versions. Execute OPTIMIZE on an isolated development Delta table if supported. Compare identical queries under the same compute/cache conditions; verify row counts and revenue unchanged. For partition pruning, create a separate partitioned test table on a suitable date column and inspect EXPLAIN FORMATTED. Liquid clustering is an alternative layout strategy, not combined with traditional partitioning on the same table. No benchmark was performed.

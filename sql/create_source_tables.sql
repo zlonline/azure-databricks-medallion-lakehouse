@@ -1,0 +1,4 @@
+-- SQL Server development database only. Synthetic append-only CDC feed.
+CREATE TABLE dbo.customer_events (customer_id bigint NOT NULL, city nvarchar(100), region nvarchar(100), operation varchar(6) NOT NULL, event_version bigint NOT NULL, effective_date date NOT NULL, updated_at datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME(), PRIMARY KEY(customer_id,event_version));
+CREATE TABLE dbo.product_events (product_id bigint NOT NULL, product_name nvarchar(100), operation varchar(6) NOT NULL, event_version bigint NOT NULL, updated_at datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME(), PRIMARY KEY(product_id,event_version));
+CREATE TABLE dbo.order_events (order_id bigint NOT NULL, order_line_id bigint NOT NULL, customer_id bigint, product_id bigint, order_date date, quantity int, unit_price decimal(12,2), operation varchar(6) NOT NULL, event_version bigint NOT NULL, updated_at datetime2(6) NOT NULL DEFAULT SYSUTCDATETIME(), PRIMARY KEY(order_id,order_line_id,event_version));

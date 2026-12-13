@@ -1,0 +1,7 @@
+{
+  "catalog": "dev_lakehouse",
+  "raw_path": "/Volumes/dev_lakehouse/raw/sample/batch_001",
+  "batch_id": "batch_001",
+  "input_format": "csv",
+  "fail_on_reject": "true"
+}

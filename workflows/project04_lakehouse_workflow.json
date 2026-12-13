@@ -1,0 +1,122 @@
+{
+  "name": "project04_lakehouse_workflow",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "parameters": [
+    {
+      "name": "catalog",
+      "default": "dev_lakehouse"
+    },
+    {
+      "name": "batch_id",
+      "default": ""
+    },
+    {
+      "name": "raw_path",
+      "default": ""
+    },
+    {
+      "name": "input_format",
+      "default": "csv"
+    },
+    {
+      "name": "adf_run_id",
+      "default": "manual"
+    },
+    {
+      "name": "fail_on_reject",
+      "default": "true"
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_ingestion",
+      "existing_cluster_id": "REPLACE_WITH_CLUSTER_ID",
+      "notebook_task": {
+        "notebook_path": "/Shared/portfolio/notebooks/01_bronze_ingestion",
+        "base_parameters": {
+          "run_id": "{{job.run_id}}"
+        }
+      },
+      "timeout_seconds": 900,
+      "max_retries": 2,
+      "min_retry_interval_millis": 60000
+    },
+    {
+      "task_key": "silver_validation",
+      "existing_cluster_id": "REPLACE_WITH_CLUSTER_ID",
+      "notebook_task": {
+        "notebook_path": "/Shared/portfolio/notebooks/02_silver_transformation_validation",
+        "base_parameters": {
+          "run_id": "{{job.run_id}}"
+        }
+      },
+      "timeout_seconds": 900,
+      "max_retries": 0,
+      "min_retry_interval_millis": 60000,
+      "depends_on": [
+        {
+          "task_key": "bronze_ingestion"
+        }
+      ],
+      "run_if": "ALL_SUCCESS"
+    },
+    {
+      "task_key": "silver_cdc_merge",
+      "existing_cluster_id": "REPLACE_WITH_CLUSTER_ID",
+      "notebook_task": {
+        "notebook_path": "/Shared/portfolio/notebooks/03_silver_incremental_cdc_merge",
+        "base_parameters": {
+          "run_id": "{{job.run_id}}"
+        }
+      },
+      "timeout_seconds": 900,
+      "max_retries": 2,
+      "min_retry_interval_millis": 60000,
+      "depends_on": [
+        {
+          "task_key": "silver_validation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS"
+    },
+    {
+      "task_key": "gold_transformation",
+      "existing_cluster_id": "REPLACE_WITH_CLUSTER_ID",
+      "notebook_task": {
+        "notebook_path": "/Shared/portfolio/notebooks/04_gold_scd2_business_model",
+        "base_parameters": {
+          "run_id": "{{job.run_id}}"
+        }
+      },
+      "timeout_seconds": 900,
+      "max_retries": 2,
+      "min_retry_interval_millis": 60000,
+      "depends_on": [
+        {
+          "task_key": "silver_cdc_merge"
+        }
+      ],
+      "run_if": "ALL_SUCCESS"
+    },
+    {
+      "task_key": "final_validation",
+      "existing_cluster_id": "REPLACE_WITH_CLUSTER_ID",
+      "notebook_task": {
+        "notebook_path": "/Shared/portfolio/notebooks/05_pipeline_monitoring_validation",
+        "base_parameters": {
+          "run_id": "{{job.run_id}}"
+        }
+      },
+      "timeout_seconds": 900,
+      "max_retries": 0,
+      "min_retry_interval_millis": 60000,
+      "depends_on": [
+        {
+          "task_key": "gold_transformation"
+        }
+      ],
+      "run_if": "ALL_SUCCESS"
+    }
+  ]
+}

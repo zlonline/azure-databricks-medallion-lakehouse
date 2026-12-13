@@ -1,0 +1,53 @@
+{
+  "type": "Documentation blueprint, not deployable ARM or ADF export",
+  "pipeline": "pl_end_to_end_lakehouse",
+  "concurrency": 1,
+  "parameters": [
+    "batch_id",
+    "raw_path",
+    "catalog"
+  ],
+  "linked_services": [
+    "SQL Server via self-hosted IR",
+    "ADLS Gen2 via managed identity",
+    "Azure Databricks"
+  ],
+  "activities": [
+    {
+      "name": "Lookup bounds",
+      "entities": [
+        "customers",
+        "products",
+        "orders"
+      ]
+    },
+    {
+      "name": "Copy each event feed",
+      "format": "Parquet",
+      "retry": 3,
+      "path": "<batch_path>/<entity>",
+      "query": "Explicit contract columns WHERE updated_at > OldWM AND updated_at <= NewWM"
+    },
+    {
+      "name": "Register batch and advance extraction watermark",
+      "procedure": "dbo.register_raw_batch",
+      "depends_on": "all copies succeeded"
+    },
+    {
+      "name": "Run Databricks Lakehouse Job",
+      "depends_on": "registration succeeded",
+      "parameters": {
+        "batch_id": "@pipeline().parameters.batch_id",
+        "raw_path": "@pipeline().parameters.raw_path",
+        "catalog": "@pipeline().parameters.catalog",
+        "input_format": "parquet",
+        "adf_run_id": "@pipeline().RunId"
+      }
+    },
+    {
+      "name": "Update processing status",
+      "depends_on": "job terminal outcome",
+      "sql": "UPDATE dbo.raw_batch SET processing_status = ... WHERE batch_id = ..."
+    }
+  ]
+}
